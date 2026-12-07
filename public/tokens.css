@@ -1,0 +1,15 @@
+/* x99design — Abyss Titanium tokens
+   Single source of truth for brand colors.
+   Load this file on every page.
+*/
+
+:root {
+  --abyss: #0A1428;      /* Deep Navy — page field, void frame */
+  --void: #060D1A;       /* Abyss black — video wells, deepest void */
+  --surface: #11223A;    /* Card background */
+  --fg: #E5E7EB;         /* Brushed Silver — primary text */
+  --border: #334155;     /* Gunmetal / slate — rules, hardware */
+  --cyan: #00B4D8;       /* Electric Cyan — interaction, rim only */
+  --ablaze: #FF4F00;     /* Ablaze Candy — hover, active, X-crossing only */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
