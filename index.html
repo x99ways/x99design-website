@@ -17,7 +17,7 @@
       --fg: #E5E7EB;
       --border: #334155;
       --cyan: #00B4D8;
-      --ablaze: #FF6B35;
+      --ablaze: #FF4F00;
       --ease: cubic-bezier(0.2, 0, 0, 1);
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -140,9 +140,9 @@
       border-width: 3px;
       border-color: var(--ablaze);
       box-shadow:
-        0 0 0 1px rgba(255, 107, 53, 0.95),
-        0 0 16px 5px rgba(255, 107, 53, 0.4),
-        inset 0 0 14px 2px rgba(255, 107, 53, 0.2);
+        0 0 0 1px rgba(255, 79, 0, 0.95),
+        0 0 16px 5px rgba(255, 79, 0, 0.4),
+        inset 0 0 14px 2px rgba(255, 79, 0, 0.2);
     }
 
     .stage {
@@ -246,8 +246,8 @@
     .ctrl.active {
       border-color: var(--ablaze);
       box-shadow:
-        0 0 0 1px rgba(255, 107, 53, 0.95),
-        0 0 14px 4px rgba(255, 107, 53, 0.4);
+        0 0 0 1px rgba(255, 79, 0, 0.95),
+        0 0 14px 4px rgba(255, 79, 0, 0.4);
     }
     .ctrl:disabled { opacity: 0.4; }
     .scrubber {
@@ -361,7 +361,7 @@
           <rect width="36" height="36" rx="9" fill="#060D1A"/>
           <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="8.25" fill="none" stroke="rgba(0,180,216,0.4)" stroke-width="1.5"/>
           <path d="M10 10 L26 26 M26 10 L10 26" stroke="#E5E7EB" stroke-width="3.2" stroke-linecap="round"/>
-          <circle cx="18" cy="18" r="2.4" fill="#FF6B35"/>
+          <circle cx="18" cy="18" r="2.4" fill="#FF4F00"/>
         </svg>
         <div>
           <div class="brand-name">x99design</div>
@@ -546,12 +546,15 @@
       document.getElementById("veh-sub").textContent = v().subtitle;
       document.getElementById("specs-grid").innerHTML = v().specs.map(function (s) {
         return '<div class="card"><span class="tick"></span><p class="label" style="margin-top:0.5rem">' + s.label +
-          '</p><p class="value">' + s.value + (s.unit ? '<span class="unit">' + s.unit + "</span>" : "") + "</p>" +
-          (s.sub ? '<p class="sub">' + s.sub + "</p>" : "") + "</div>";
-      }).join("");
-      document.getElementById("notes-body").innerHTML = v().notes.map(function (n) {
-        return "<p>" + n + "</p>";
-      }).join("");
+          '</p><p class="value">' + s.value + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '</p>' +
+          (s.sub ? '<p class="sub">' + s.sub + '</p>' : '') + '</div>';
+      }).join('');
+    }
+
+    function renderNotes() {
+      document.getElementById("notes-body").innerHTML = v().notes.map(function (p) {
+        return '<p>' + p + '</p>';
+      }).join('');
     }
 
     function setMode(mode) {
@@ -562,6 +565,7 @@
       if (mode === "notes") {
         panelVideo.style.display = "none";
         panelNotes.classList.add("show");
+        renderNotes();
       } else {
         panelNotes.classList.remove("show");
         panelVideo.style.display = "block";
@@ -569,86 +573,59 @@
       }
     }
 
-    function setVehicle(id) {
-      if (!vehicles[id] || vehicles[id].enabled === false) return;
-      currentId = id;
-      document.querySelectorAll(".veh-btn").forEach(function (btn) {
-        btn.classList.toggle("active", btn.dataset.id === id);
-      });
-      renderSpecs();
-      setMode(currentMode);
-    }
-
     document.querySelectorAll(".mode-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { setMode(btn.dataset.mode); });
-    });
-    document.querySelectorAll(".veh-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () { setVehicle(btn.dataset.id); });
     });
 
     video.addEventListener("loadedmetadata", function () {
       applyOrbitRate();
       hideOverlay();
-      scrubber.value = "0";
+    });
+    video.addEventListener("error", function () {
+      showOverlay("Could not load orbit", "Check the video URL or try again.");
     });
     video.addEventListener("timeupdate", function () {
-      if (video.duration) scrubber.value = String(Math.round((video.currentTime / video.duration) * 1000));
+      if (Number.isFinite(video.duration) && video.duration > 0 && !dragging) {
+        scrubber.value = Math.round((video.currentTime / video.duration) * 1000);
+      }
     });
-    video.addEventListener("ended", function () { setPlaying(false); });
-    video.addEventListener("error", function () {
-      showOverlay("Orbit file could not be loaded", "Try again in a moment.");
-    });
+    video.addEventListener("play", function () { setPlaying(true); });
+    video.addEventListener("pause", function () { setPlaying(false); });
 
     playBtn.addEventListener("click", function () {
-      if (video.paused) {
-        video.play();
-        setPlaying(true);
-      } else {
-        video.pause();
-        setPlaying(false);
-      }
+      if (video.paused) video.play(); else video.pause();
     });
 
     scrubber.addEventListener("input", function () {
-      if (!video.duration) return;
-      video.currentTime = (Number(scrubber.value) / 1000) * video.duration;
-      if (!video.paused) {
-        video.pause();
-        setPlaying(false);
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = (scrubber.value / 1000) * video.duration;
       }
     });
 
-    function seekDx(dx, width) {
-      if (!video.duration) return;
-      var next = video.currentTime + (dx / Math.max(width, 1)) * video.duration;
-      var dur = video.duration;
-      next = ((next % dur) + dur) % dur;
-      video.currentTime = next;
-      if (!video.paused) {
-        video.pause();
-        setPlaying(false);
+    function onDown(e) {
+      dragging = true;
+      lastX = e.clientX || (e.touches && e.touches[0].clientX);
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const dx = x - lastX;
+      lastX = x;
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = (video.currentTime + (dx / box.offsetWidth) * video.duration + video.duration) % video.duration;
       }
     }
+    function onUp() { dragging = false; }
 
-    box.addEventListener("pointerdown", function (e) {
-      if (playBtn.disabled) return;
-      dragging = true;
-      lastX = e.clientX;
-      box.setPointerCapture(e.pointerId);
-    });
-    box.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      seekDx(e.clientX - lastX, box.clientWidth);
-      lastX = e.clientX;
-    });
-    box.addEventListener("pointerup", function (e) {
-      dragging = false;
-      if (box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
-    });
-    box.addEventListener("pointercancel", function () { dragging = false; });
+    box.addEventListener("mousedown", onDown);
+    box.addEventListener("touchstart", onDown, { passive: true });
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchend", onUp);
 
     renderSpecs();
-    setMode("physical");
+    loadVideo();
   </script>
 </body>
 </html>
