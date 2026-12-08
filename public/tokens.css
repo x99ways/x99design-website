@@ -11,5 +11,6 @@
   --border: #334155;     /* Gunmetal / slate — rules, hardware */
   --cyan: #00B4D8;       /* Electric Cyan — interaction, rim only */
   --ablaze: #FF4F00;     /* Ablaze Candy — hover, active, X-crossing only */
+  --cobalt: #18549B;     /* Cobalt Blue — secondary accent */
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
